@@ -1,0 +1,53 @@
+# Exp 7：Exp 6 + 多尺度描述记忆（检测解码器 1/8 特征池化为 16x16 token 送入描述分支，Detection->Caption 交互）
+model_type: improved
+data_root: data/LEVIR-MCI-dataset
+captions_file: LevirCCcaptions.json
+output_dir: outputs/improved_transformer_dicefix_mscap
+image_size: 256
+batch_size: 16
+epochs: 30
+optimizer: adamw
+learning_rate: 0.0001
+weight_decay: 0.0001
+scheduler: cosine
+min_lr: 0.000001
+caption_weight: 1.0
+overall_iou_weight: 0.5
+max_caption_length: 40
+min_word_freq: 2
+max_vocab_size: 10000
+embedding_dim: 256
+hidden_dim: 256
+device: auto
+num_workers: 4
+torch_threads: 4
+seed: 42
+mask_threshold: 0.5
+pretrained: true
+train_caption_selection: random
+grad_clip: 5.0
+
+# 改进模块开关（全开 + Transformer Decoder）
+geometric_aug: true
+channel_exchange: true
+fusion_mode: directional
+detector_type: nnunet
+num_classes: 3
+deep_supervision: true
+detection_loss: ce_dice
+use_coder_routing: true
+use_self_attn: true
+mask_guided_attn: true
+caption_decoder: transformer
+num_attn_layers: 1
+num_heads: 4
+num_decoder_layers: 2
+loss_norm: stop_grad
+label_smoothing: 0.1
+dropout: 0.15
+dice_mode: batch_fg
+# 多尺度描述记忆
+caption_multiscale: true
+caption_ms_level: d8        # d4(1/4,64ch) / d8(1/8,128ch) / d16(1/16,256ch)
+caption_ms_grid: 16         # 池化后的 token 网格边长（16 -> 256 个额外 token）
+caption_ms_detach: false    # true 时描述梯度不回传检测解码器，可作为任务干扰的对照实验

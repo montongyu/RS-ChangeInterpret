@@ -1,0 +1,37 @@
+# Python & IDE
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.vscode/
+.idea/
+.DS_Store
+
+# Datasets & large binary artifacts (exceed GitHub 100MB limit)
+data/
+dataset/
+*.pt
+*.pth
+*.bin
+*.npy
+*.tar.gz
+*.zip
+*.rar
+*.7z
+
+# Copyrighted reference PDFs & LaTeX build artifacts
+papers/
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+
+# Large intermediate predictions & per-epoch sample dumps
+outputs/*/samples/
+outputs/*/eval_*/samples/
+outputs/*/val_predictions.json
+outputs/*/eval_*/predictions.json

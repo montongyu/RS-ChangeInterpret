@@ -1,0 +1,231 @@
+{
+  "meta": {
+    "device": "cpu",
+    "torch": "2.5.0",
+    "image_size": 256,
+    "caption_tokens": 14,
+    "decode_steps": 12,
+    "beam_size": 1,
+    "gpu": null
+  },
+  "rows": [
+    {
+      "name": "baseline",
+      "model_type": "baseline",
+      "caption_decoder": "gru",
+      "caption_multiscale": false,
+      "vocab_size": 638,
+      "params": {
+        "total": 12657023,
+        "trainable": 12657023,
+        "groups": {
+          "encoder": 11176512,
+          "fusion": 0,
+          "detector": 627137,
+          "captioner": 853374
+        },
+        "captioner_visual": 131328,
+        "captioner_decoder": 722046
+      },
+      "gflops": 9.868527616,
+      "gmacs": 4.934263808,
+      "gflops_by_module": {
+        "encoder": 9.474932736,
+        "detector": 0.377749504,
+        "captioner": 0.015845376
+      },
+      "latency_ms_median": 136.9192000001931,
+      "latency_ms_mean": 137.37809999990228,
+      "fps": 7.303577584433665
+    },
+    {
+      "name": "ablation_1_directional",
+      "model_type": "improved",
+      "caption_decoder": "gru",
+      "caption_multiscale": false,
+      "vocab_size": 638,
+      "params": {
+        "total": 14068224,
+        "trainable": 14068224,
+        "groups": {
+          "encoder": 11176512,
+          "fusions": 1394560,
+          "detector": 627137,
+          "captioner": 870015
+        },
+        "captioner_visual": 147969,
+        "captioner_decoder": 722046
+      },
+      "gflops": 10.421946368,
+      "gmacs": 5.210973184,
+      "gflops_by_module": {
+        "detector": 0.377749504,
+        "captioner": 0.032393216
+      },
+      "latency_ms_median": 147.93920000010985,
+      "latency_ms_mean": 148.5328999997364,
+      "fps": 6.7595336462496585
+    },
+    {
+      "name": "ablation_2_nnunet_ds",
+      "model_type": "improved",
+      "caption_decoder": "gru",
+      "caption_multiscale": false,
+      "vocab_size": 638,
+      "params": {
+        "total": 16558632,
+        "trainable": 16558632,
+        "groups": {
+          "encoder": 11176512,
+          "fusions": 1394560,
+          "detector": 3117545,
+          "captioner": 870015
+        },
+        "captioner_visual": 147969,
+        "captioner_decoder": 722046
+      },
+      "gflops": 16.096577536,
+      "gmacs": 8.048288768,
+      "gflops_by_module": {
+        "detector": 6.052380672,
+        "captioner": 0.032393216
+      },
+      "latency_ms_median": 198.24199999948178,
+      "latency_ms_mean": 202.75456666665073,
+      "fps": 5.044339746383784
+    },
+    {
+      "name": "ablation_3_self_attn",
+      "model_type": "improved",
+      "caption_decoder": "gru",
+      "caption_multiscale": false,
+      "vocab_size": 638,
+      "params": {
+        "total": 17085736,
+        "trainable": 17085736,
+        "groups": {
+          "encoder": 11176512,
+          "fusions": 1394560,
+          "detector": 3117545,
+          "captioner": 1397119
+        },
+        "captioner_visual": 675073,
+        "captioner_decoder": 722046
+      },
+      "gflops": 16.167880704,
+      "gmacs": 8.083940352,
+      "gflops_by_module": {
+        "detector": 6.052380672,
+        "captioner": 0.103696384
+      },
+      "latency_ms_median": 201.10730000033072,
+      "latency_ms_mean": 202.82730000023244,
+      "fps": 4.972469920278157
+    },
+    {
+      "name": "improved",
+      "model_type": "improved",
+      "caption_decoder": "gru",
+      "caption_multiscale": false,
+      "vocab_size": 638,
+      "params": {
+        "total": 17924525,
+        "trainable": 17924525,
+        "groups": {
+          "encoder": 11176512,
+          "fusions": 1394560,
+          "routing": 838788,
+          "detector": 3117545,
+          "captioner": 1397120
+        },
+        "captioner_visual": 675074,
+        "captioner_decoder": 722046
+      },
+      "gflops": 16.369862656,
+      "gmacs": 8.184931328,
+      "gflops_by_module": {
+        "seg_proj_s2": 0.033554432,
+        "cap_proj_s2": 0.033554432,
+        "coder_cap_to_seg": 0.03407872,
+        "seg_proj_s4": 0.033554432,
+        "cap_proj_s4": 0.033554432,
+        "coder_seg_to_cap": 0.033685504,
+        "detector": 6.052380672,
+        "captioner": 0.103696384
+      },
+      "latency_ms_median": 214.65400000033696,
+      "latency_ms_mean": 213.77636666693434,
+      "fps": 4.6586599830351645
+    },
+    {
+      "name": "improved_transformer",
+      "model_type": "improved",
+      "caption_decoder": "transformer",
+      "caption_multiscale": false,
+      "vocab_size": 638,
+      "params": {
+        "total": 19144621,
+        "trainable": 19144621,
+        "groups": {
+          "encoder": 11176512,
+          "fusions": 1394560,
+          "routing": 838788,
+          "detector": 3117545,
+          "captioner": 2617216
+        },
+        "captioner_visual": 675074,
+        "captioner_decoder": 1942142
+      },
+      "gflops": 16.429074432,
+      "gmacs": 8.214537216,
+      "gflops_by_module": {
+        "seg_proj_s2": 0.033554432,
+        "cap_proj_s2": 0.033554432,
+        "coder_cap_to_seg": 0.03407872,
+        "seg_proj_s4": 0.033554432,
+        "cap_proj_s4": 0.033554432,
+        "coder_seg_to_cap": 0.033685504,
+        "detector": 6.052380672,
+        "captioner": 0.16290816
+      },
+      "latency_ms_median": 351.4187000000675,
+      "latency_ms_mean": 354.0437333334315,
+      "fps": 2.8456083868041397
+    },
+    {
+      "name": "improved_transformer_dicefix_mscap",
+      "model_type": "improved",
+      "caption_decoder": "transformer",
+      "caption_multiscale": true,
+      "vocab_size": 638,
+      "params": {
+        "total": 19243437,
+        "trainable": 19243437,
+        "groups": {
+          "encoder": 11176512,
+          "fusions": 1394560,
+          "routing": 838788,
+          "detector": 3117545,
+          "captioner": 2716032
+        },
+        "captioner_visual": 773890,
+        "captioner_decoder": 1942142
+      },
+      "gflops": 16.949168128,
+      "gmacs": 8.474584064,
+      "gflops_by_module": {
+        "seg_proj_s2": 0.033554432,
+        "cap_proj_s2": 0.033554432,
+        "coder_cap_to_seg": 0.03407872,
+        "seg_proj_s4": 0.033554432,
+        "cap_proj_s4": 0.033554432,
+        "coder_seg_to_cap": 0.033685504,
+        "detector": 6.052380672,
+        "captioner": 0.683001856
+      },
+      "latency_ms_median": 362.52909999984695,
+      "latency_ms_mean": 365.41330000000016,
+      "fps": 2.758399256778069
+    }
+  ]
+}

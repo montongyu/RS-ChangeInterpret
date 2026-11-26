@@ -1,0 +1,796 @@
+来源：用户提供的江南大学课程平台实验四第1题（2026-11-19读取）
+
+计算机视觉课程大作业
+双时相遥感图像变化理解系统的设计设计与实现
+参考项目：CoDeRNet（NeurIPS 2026）
+https://github.com/cekkec/CoDeRNet
+说明：本大作业不是简单的论文复现。
+CoDeRNet 仅作为任务形式、模型设计和多任务学习思路的参考。学生需要自行完成一个可运行的 Baseline，在此基础上完成至少一项具有明确动机的改进，并设计一个可交互的可视化系统展示模型预测结果和实验分析。
+一、研究背景
+遥感图像能够长期记录城市建设、土地利用、自然灾害和生态环境变化。
+给定同一区域在两个不同时刻获取的遥感图像[
+I_1
+,
+I_2
+]，计算机首先需要回答：
+（1）哪里发生了变化？
+即完成
+Change Detection
+，输出像素级变化区域：
+M \in R^{H \times W}
+。
+除此之外，还希望模型进一步回答：
+（2）发生了什么变化？
+例如：
+Several
+new
+buildings
+have been constructed
+.
+这属于
+Change Captioning
+任务。
+因此，本项目要求构建一个同时具备
+变化定位能力和变化语义理解能力
+的计算机视觉系统：
+Image
+T1
+Image
+T2
+\
+/
+\
+/
+特征提取
+↓
+变化理解
+/
+\
+/
+\
+Change
+Detection
+Change
+Captioning
+↓                  ↓
+Change
+Mask
+Caption
+变化检测
+具有较强的空间定位能力；
+变化描述
+具有更高层的语义理解能力。
+两个任务之间可能存在互补信息，也可能由于监督粒度和任务目标不同而相互干扰。
+因此，本项目重点研究：
+如何设计双时相视觉特征及多任务协同机制，使模型既能够准确定位变化区域，又能够正确描述变化内容？
+二、研究内容
+2.1 双时相视觉特征提取
+使用共享权重或部分共享权重的 Encoder：
+F_1=E(I_1)
+,
+F_2=E(I_2)
+Encoder 可选择：
+自定义 CNN；
+ResNet18；
+ResNet34；
+MobileNet；
+其他合理的轻量级视觉 Backbone。
+2.2 双时相特征融合
+Baseline 至少实现一种特征融合方法。
+绝对差分:
+F_D=|F_1-F_2|
+特征拼接:
+F_C=[F_1,F_2]
+组合特征:
+F=[F_1,F_2,|F_1-F_2|]
+2.3 变化检测
+利用融合后的视觉特征预测变化区域：
+\hat M=D(F)
+Detection Decoder 可以使用：
+Conv + Upsampling；
+Skip Connection；
+FPN；
+简化 U-Net Decoder。
+至少计算：
+Precision；
+Recall；
+F1；
+IoU。
+2.4 变化描述
+利用变化特征生成自然语言：
+Change
+Feature
+↓
+Visual
+Representation
+↓
+LSTM
+/
+GRU
+/
+Transformer
+↓
+Change
+Caption
+至少实现：
+<START>
+；
+<END>
+；
+<PAD>
+；
+Vocabulary；
+Teacher Forcing；
+Greedy Search。
+至少使用：
+BLEU-1；
+BLEU-4；
+评价模型。
+鼓励进一步使用 METEOR、ROUGE-L 和 CIDEr指标。
+2.5 多任务联合学习
+完整系统同时预测：
+mask_pred
+,
+caption_pred
+=
+model
+(
+image_t1
+,
+image_t2
+)
+联合损失：
+L=L_{CD}+\lambda L_{CC}
+其中：
+L_{CD}
+：变化检测损失；
+L_{CC}
+：变化描述损失；
+\lambda
+：两个任务之间的损失权重。
+2.6 模型改进
+每组必须完成至少
+1 项主要改进
+。
+不能仅通过修改：
+Learning
+Rate
+Batch
+Size
+Epoch
+作为主要改进。
+可选择但不限于以下方向：
+方向1：方向感知变化特征
+Baseline：
+|F_2-F_1|
+可能丢失变化方向。
+可改进为：
+F= [F_1,F_2,F_2-F_1,|F_2-F_1|]
+重点研究建筑“新增”和“消失”等变化方向。
+方向2：多尺度特征融合
+融合不同 Encoder Stage：
+Stage
+1
+─┐
+Stage
+2
+─┼→
+Multi
+-
+scale
+Fusion
+Stage
+3
+─┤
+Stage
+4
+─┘
+分析多尺度结构对小目标变化检测的影响。
+方向3：注意力机制
+例如 Spatial Attention：
+A=\sigma(Conv(F))
+，
+F'=A\odot F
+也可以实现 Channel Attention、CBAM 或自定义 Attention。
+方向4：变化区域引导 Caption
+利用检测分支输出：
+P_{change}
+指导 Caption：
+F_{caption} = (1+\alpha P_{change})\odot F
+比较：
+No
+Guidance
+Hard
+Mask
+Guidance
+Soft
+Mask
+Guidance
+方向5：Detection 与 Caption 信息交互
+设计简单 Gate：
+G=\sigma(Conv([F_{CD},F_{CC}]))
+例如：
+F'_{CC}=F_{CC}+G\odot F_{CD}
+，研究两个任务之间的信息传递。
+方向6：轻量化模型
+使用 MobileNet、Depthwise Separable Convolution 等结构，研究：
+Params；
+FLOPs；
+Inference Time；
+IoU；
+BLEU；
+之间的权衡。
+方向7：损失函数改进
+比较：
+BCE
+BCE+Dice
+Focal Loss
+....
+重点分析遥感变化像素类别不平衡问题。
+方向8：Caption Decoder 改进
+比较：
+LSTM
+GRU
+Transformer
+Decoder
+分析描述质量、参数量和训练成本。
+2.7 可视化系统
+除模型训练代码外，每组必须开发一个
+模型结果可视化系统
+。
+可使用：
+Streamlit；
+Gradio；
+Flask + HTML；
+PyQt；
+其他合理的 Python 可视化框架。
+推荐优先使用
+Streamlit 或 Gradio
+。
+系统应能够加载训练完成的模型，并以直观方式展示：
+双时相图像
+↓
+模型推理
+↓
+变化检测
++
+变化描述
+↓
+可视化分析
+可视化系统不是独立于模型之外的“展示页面”，而应该能够真正调用本组训练得到的模型完成推理。
+三、研究任务
+任务1：数据读取与数据分析
+完成 Dataset 和 DataLoader。随机选择不少于 10 组样本展示：
+Image
+T1
+Image
+T2
+Ground
+Truth
+Mask
+Ground
+Truth
+Caption
+同时计算：
+D=|I_1-I_2|
+，并分析以下因素是否会造成伪变化：
+光照；
+阴影；
+季节；
+图像配准；
+传感器噪声。
+任务2：完成 Baseline
+自行设计并实现：
+Image
+T1
+─┐
+├→
+Encoder
+→
+Feature
+Fusion
+Image
+T2
+─┘               │
+┌─────┴─────┐
+↓           ↓
+Detection
+Caption
+不得直接使用 CoDeRNet 官方完整模型作为自己的 Baseline。
+任务3：模型训练与评价
+完成：
+DataLoader
+↓
+Forward
+↓
+Loss
+↓
+Backward
+↓
+Optimizer
+↓
+Validation
+训练过程至少记录：
+Training Loss；
+Validation Loss；
+IoU；
+F1；
+BLEU。
+任务4：完成主要改进
+必须说明：
+（1）Baseline 存在什么问题？
+例如：
+单纯绝对差分没有保留变化方向。
+（2）为什么这样改？
+例如：
+为了提升模型区分建筑新增和建筑消失的能力，引入方向差分。
+（3）如何实现？
+给出网络结构、公式和关键 PyTorch 模块。
+（4）是否有效？
+通过实验回答，而不是只做理论说明。
+任务5：对比实验
+任务6：消融实验
+通过消融实验回答：
+性能提升究竟来源于哪个模块？为社么提升？
+任务7：失败案例分析
+至少选择：
+3 个 Detection 失败样本；
+3 个 Caption 失败样本。
+分析可能原因：
+小目标；
+建筑边界模糊；
+阴影；
+配准误差；
+变化方向判断错误；
+Caption 漏描述；
+Caption 幻觉；
+Detection 正确但 Caption 错误；
+....
+任务8：开发可视化系统
+可视化系统为
+必做部分
+。
+8.1 双时相图像输入
+系统至少支持一种输入方式：
+方式A：数据集样本选择
+Sample
+ID
+:
+00125
+系统自动加载：
+Image
+T1
+Image
+T2
+GT
+Mask
+GT
+Caption
+或：
+方式B：上传双时相图像
+Upload
+Image
+T1
+Upload
+Image
+T2
+鼓励两种方式均支持。
+8.2 变化检测结果展示
+至少并排展示：
+ImageT1 | ImageT2 | GTMask | PredictedMask
+预测 Mask 可以：
+使用不同颜色显示；
+叠加到原始图像；
+支持调整透明度。
+8.3 Change Overlay
+要求实现至少一种 Overlay：
+Image
+T2
++
+Predicted
+Change
+Mask
+=
+Change
+Overlay
+使用户能够直观看到模型检测到的变化位置。
+8.4 Caption结果
+页面应同时显示：
+Ground
+Truth
+Caption
+:
+Several
+new
+buildings
+have appeared
+.
+Predicted
+Caption
+:
+Several
+buildings have been constructed
+.
+8.5 模型指标展示
+系统至少显示：
+IoU
+F1
+BLEU
+-
+1
+BLEU
+-
+4
+可以采用：
+Metric Card；
+表格；
+柱状图。
+8.6 Baseline 与 Improved Model 对比
+可视化系统应能够选择：
+Model
+:
+○
+Baseline
+○
+Improved
+Model
+或者同时显示：
+Baseline
+Mask
+Improved
+Mask
+Baseline
+Caption
+Improved
+Caption
+使用户能够直接比较模型改进前后的差异。
+8.7 错误像素可视化
+提高要求：
+进一步计算：
+TP；
+FP；
+FN。
+将三类像素分别可视化。
+例如：
+TP
+：模型正确识别的变化区域
+FP
+：模型错误预测为变化的区域
+FN
+：模型遗漏的变化区域
+能够比单纯 Mask 更直观地分析模型错误。
+8.8 Attention / Feature 可视化
+如果模型实现了：
+Attention；
+Gate；
+Soft Mask；
+Cross-task Routing；
+应尽可能在系统中将其可视化。
+例如：
+Image
+↓
+Attention
+Heatmap
+↓
+Overlay
+从而分析：
+模型究竟在关注哪里？
+8.9 Batch案例浏览
+建议实现：
+Previous
+Next
+或者：
+Sample
+ID
+支持快速浏览测试集案例。
+鼓励提供：
+Only
+Correct
+Samples
+Only
+Failed
+Samples
+等筛选功能。
+任务9：系统运行与代码要求
+建议最终项目目录：
+StudentID_Name_CVProject
+/
+│
+├──
+README
+.
+md
+├── requirements
+.
+txt
+│
+├── dataset
+.
+py
+├── train
+.
+py
+├── test
+.
+py
+├── evaluate
+.
+py
+│
+├── models
+/
+│   ├── encoder
+.
+py
+│   ├── fusion
+.
+py
+│   ├── detector
+.
+py
+│   ├── captioner
+.
+py
+│   ├── baseline
+.
+py
+│   └── improved_model
+.
+py
+│
+├── visualization
+/
+│   ├── app
+.
+py
+│   ├── inference
+.
+py
+│   └── visualization_utils
+.
+py
+│
+├── configs
+/
+│   ├── baseline
+.
+yaml
+│   └── improved
+.
+yaml
+│
+├── checkpoints
+/
+│
+├── results
+/
+│   ├── curves
+/
+│   ├── masks
+/
+│   ├── captions
+/
+│   └── attention
+/
+│
+└── report
+.
+pdf
+README 至少给出：
+# 安装环境
+pip install
+-
+r requirements
+.
+txt
+# 训练
+python train
+.
+py
+-
+-
+config configs
+/
+baseline
+.
+yaml
+# 测试
+python test
+.
+py
+-
+-
+checkpoint checkpoints
+/
+model
+.
+pth
+# 启动可视化系统
+streamlit run visualization
+/
+app
+.
+py
+四、研究结果
+最终提交不能只包含一组指标。
+4.1 定量结果
+至少报告：
+Method | Precision | Recall | F1 | IoU | BLEU-1 | BLEU-4
+Baseline |  |  |  |  |  | 
+Improved |  |  |  |  |  |
+4.2 消融结果
+需要证明各个改进模块的作用。
+4.3 训练过程
+至少绘制：
+Loss Curve；
+IoU Curve；
+BLEU Curve。
+分析：
+是否收敛；
+是否过拟合；
+两个任务是否同步改善；
+是否存在一个任务提升、另一个任务下降。
+4.4 定性结果
+不少于 20 组：
+Image
+T1
+Image
+T2
+GT
+Mask
+Pred
+Mask
+GT
+Caption
+Pred
+Caption
+4.5 错误分析
+必须同时展示：
+成功样本；
+普通失败样本；
+困难样本。
+不能只挑选模型表现最好的结果。
+4.6 可视化系统结果
+报告中应包含系统界面截图，并说明：
+系统功能；
+推理流程；
+Baseline / Improved Model 切换；
+Mask Overlay；
+Caption 展示；
+指标展示；
+Attention / Error Map 等扩展功能。
+最终验收时需要现场运行。
+4.7 最终结论
+回答：
+改进是否有效？
+对 Detection 和 Caption 分别有什么影响？
+哪个模块作用最大？
+哪些场景下模型仍然失败？
+可视化结果是否支持定量实验结论？
+下一步还可以怎样改进？
+改进模型没有超过 Baseline 并不等于项目失败。
+只要问题合理、实现正确、实验规范，并能够解释失败原因，仍可获得较好成绩。
+五、评分标准
+总分
+100分
+。
+评分项目 | 分值 | 主要要求
+数据处理与问题理解 | 8 | 正确完成数据读取、可视化及问题分析
+Baseline设计与实现 | 14 | 模型结构合理，可独立训练测试
+Detection与Caption功能 | 13 | 两个任务均完整实现并正确评价
+模型改进方案 | 20 | 有明确问题导向和技术改进
+对比与消融实验 | 15 | 控制变量合理，实验能够支持结论
+可视化系统 | 12 | 能调用模型推理，完整展示Mask、Caption、指标和模型对比
+错误分析与结果解释 | 8 | 对成功与失败案例进行有依据分析
+代码质量与可复现性 | 4 | 工程结构合理、README完整
+Project Report | 6 | 内容完整、逻辑清楚、结论有依据
+总计 | 100 |
+可视化系统12分细则
+项目 | 分值
+能正确加载模型并完成推理 | 3
+T1/T2、GT、Prediction展示完整 | 2
+Mask Overlay及Caption展示 | 2
+Baseline与Improved Model对比 | 2
+指标展示与案例浏览 | 1
+Attention / Error Map等高级可视化 | 2
+六、Project Presentation（仅限10组）
+Presentation形式
+总时间：
+12分钟 / 组
+8分钟 Presentation + 4分钟 Q&A
+PPT主体内容建议控制在8页以内
+Slide 1 — Problem
+介绍任务和核心研究问题。
+Slide 2 — Baseline
+展示基础模型架构。
+Slide 3 — Limitation
+回答：
+Baseline 存在什么问题？
+Slide 4 — Our Improvement
+重点展示本组改进方法。
+Slide 5 — Experimental Setup
+说明：
+Dataset；
+Backbone；
+Loss；
+Epoch；
+Metrics。
+Slide 6 — Results
+重点展示：
+Baseline
+vs
+.
+Improved
+Model
+Slide 7 — Visualization System
+现场或录屏展示系统，包括：
+Image
+T1
+/
+T2
+GT
+Mask
+Predicted
+Mask
+Change
+Overlay
+GT
+Caption
+Predicted
+Caption
+Baseline
+/
+Improved对比
+鼓励展示 Attention、Gate、TP/FP/FN Error Map。
+Slide 8 — Findings
+回答：
+什么方法有效？
+什么方法没有达到预期？
+为什么？
+模型目前最大的局限是什么？
+Project Presentation现场演示
+入选小组的项目原则上需要进行
+可视化系统现场Demo
+。
+建议演示过程控制在
+1～2分钟
+：
+选择一个测试样本
+↓
+展示
+T1
+/
+T2
+↓
+运行Baseline
+↓
+查看Mask
++
+Caption
+↓
+切换Improved
+Model
+↓
+比较改进效果
+↓
+展示一个失败案例
+不建议只播放预先制作的视频代替系统运行；
+如现场硬件无法满足实时推理，可提前缓存测试集推理结果，但系统本身必须能够完成真实模型推理。
+Presentation 的重点应形成完整逻辑：
+Problem
+↓
+Baseline
+↓
+Limitation
+↓
+Improvement
+↓
+Experiment
+↓
+Visualization
+↓
+Finding
+而不是简单展示代码量或最终指标。
+
+【页面提交栏】
+文件格式仅限 pdf；允许多次提交；文件大小不超过 1,000 MB；只允许组长提交。
